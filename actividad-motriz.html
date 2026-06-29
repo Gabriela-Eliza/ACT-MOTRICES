@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Muévete y Aprende! 🌟 Actividad Motriz para Niños</title>
+  <meta name="description" content="Actividad interactiva de motricidad gruesa para niños de 3 a 5 años. ¡Mueve tu cuerpo y completa los retos!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --sky: #6dd5fa;
+      --sky-dark: #2980b9;
+      --sun: #FFD93D;
+      --coral: #FF6B6B;
+      --mint: #6BCB77;
+      --purple: #C77DFF;
+      --orange: #FF9A3C;
+      --white: #FFFFFF;
+      --cloud: rgba(255,255,255,0.85);
+      --shadow: rgba(0,0,0,0.15);
+      --bg-grad: linear-gradient(160deg, #a8edea 0%, #fed6e3 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-grad);
+      min-height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ===== FLOATING STARS ===== */
+    .stars-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      animation: twinkle var(--t) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.2; transform: scale(0.8); }
+      to   { opacity: 1;   transform: scale(1.2); }
+    }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      position: fixed; inset: 0; display: flex;
+      flex-direction: column; align-items: center; justify-content: center;
+      z-index: 10; transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .screen.hidden {
+      opacity: 0; pointer-events: none; transform: scale(0.95);
+    }
+
+    /* ===== WELCOME SCREEN ===== */
+    #screen-welcome {
+      gap: 24px; padding: 24px; text-align: center;
+    }
+    .welcome-card {
+      background: var(--cloud);
+      backdrop-filter: blur(16px);
+      border-radius: 32px;
+      padding: 40px 36px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 60px var(--shadow);
+    }
+    .emoji-title { font-size: 72px; line-height: 1; margin-bottom: 8px; animation: bounce 1.2s infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.4rem;
+      color: #7b2ff7;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      color: #555;
+      font-weight: 600;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      color: #4a2000;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 44px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 160, 0, 0.45);
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .btn-primary:hover { transform: scale(1.07); box-shadow: 0 12px 32px rgba(255,160,0,0.5); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .permission-note {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #888;
+      display: flex; align-items: center; gap: 6px; justify-content: center;
+    }
+
+    /* ===== CAMERA PERMISSION SCREEN ===== */
+    #screen-permission { gap: 20px; padding: 24px; }
+    .perm-card {
+      background: var(--cloud);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 36px 30px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px var(--shadow);
+    }
+    .perm-icon { font-size: 64px; margin-bottom: 12px; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    .perm-card h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem; color: #7b2ff7; margin-bottom: 10px;
+    }
+    .perm-card p { font-size: 1rem; color: #555; font-weight: 600; line-height: 1.6; margin-bottom: 24px; }
+
+    /* ===== GAME SCREEN ===== */
+    #screen-game {
+      flex-direction: column; padding: 0;
+    }
+    #game-container {
+      position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    }
+
+    /* Camera feed */
+    #camera-feed {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      filter: brightness(0.85) saturate(1.1);
+    }
+
+    /* Motion canvas */
+    #motion-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 100%);
+      z-index: 30;
+    }
+    .hud-score {
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 8px 18px;
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Fredoka One', cursive;
+      color: white;
+      font-size: 1.4rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .hud-timer {
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-family: 'Fredoka One', cursive;
+      color: white;
+      font-size: 1.4rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .timer-low { color: #ff6b6b !important; animation: blink 0.6s infinite; }
+    @keyframes blink { 50% { opacity: 0.4; } }
+
+    /* Challenge bubble */
+    #challenge-box {
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 14px 28px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      z-index: 30;
+      transition: transform 0.3s ease;
+      max-width: 90vw;
+    }
+    #challenge-emoji { font-size: 2.4rem; display: block; margin-bottom: 2px; }
+    #challenge-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      color: #5a009e;
+    }
+
+    /* Targets on screen */
+    .target {
+      position: absolute;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 52px;
+      animation: floatTarget 2.5s ease-in-out infinite alternate;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.25));
+      z-index: 20;
+      transition: transform 0.2s;
+    }
+    .target.hit { animation: explode 0.4s forwards; }
+    @keyframes floatTarget {
+      from { transform: translateY(0) rotate(-5deg); }
+      to   { transform: translateY(-16px) rotate(5deg); }
+    }
+    @keyframes explode {
+      0%   { transform: scale(1); opacity: 1; }
+      60%  { transform: scale(2.2); opacity: 0.6; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    /* Motion glow zone */
+    #motion-zone {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,215,0,0.5), transparent 70%);
+      pointer-events: none;
+      width: 120px; height: 120px;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      transition: opacity 0.1s;
+    }
+
+    /* ===== RESULT SCREEN ===== */
+    #screen-result { padding: 24px; }
+    .result-card {
+      background: var(--cloud);
+      backdrop-filter: blur(16px);
+      border-radius: 32px;
+      padding: 44px 36px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px var(--shadow);
+    }
+    .result-trophy { font-size: 96px; animation: spin 2s ease-in-out; }
+    @keyframes spin { from{transform:rotate(-20deg) scale(0)} to{transform:rotate(0) scale(1)} }
+    .result-card h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.2rem; color: #7b2ff7; margin: 12px 0 6px;
+    }
+    .result-score-big {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3.5rem;
+      color: #ff9a3c;
+      text-shadow: 0 4px 12px rgba(255,154,60,0.3);
+    }
+    .result-stars { font-size: 2rem; margin: 12px 0; }
+    .result-msg { font-size: 1.05rem; color: #555; font-weight: 700; margin-bottom: 28px; line-height: 1.5; }
+    .result-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-secondary {
+      background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+      color: white;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      border: none; border-radius: 50px;
+      padding: 13px 30px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(161,140,209,0.4);
+      transition: transform 0.15s;
+    }
+    .btn-secondary:hover { transform: scale(1.06); }
+
+    /* ===== COUNTDOWN ===== */
+    #countdown-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 50; transition: opacity 0.4s;
+    }
+    #countdown-overlay.hidden { opacity: 0; pointer-events: none; }
+    .countdown-num {
+      font-family: 'Fredoka One', cursive;
+      font-size: 10rem;
+      color: white;
+      text-shadow: 0 0 60px rgba(255,215,0,0.8);
+      animation: countPop 0.9s ease-in-out;
+    }
+    @keyframes countPop {
+      0%   { transform: scale(0.3); opacity: 0; }
+      40%  { transform: scale(1.3); opacity: 1; }
+      80%  { transform: scale(1); }
+      100% { transform: scale(0.8); opacity: 0; }
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px; height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 100;
+      animation: confettiFall var(--dur) ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== NO-CAMERA FALLBACK ===== */
+    #screen-fallback { padding: 24px; }
+    .fallback-card {
+      background: var(--cloud);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 36px 30px;
+      max-width: 460px; width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px var(--shadow);
+    }
+    .fallback-card h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem; color: #7b2ff7; margin: 14px 0 10px;
+    }
+    .fallback-card p { font-size: 1rem; color: #555; font-weight: 600; line-height: 1.6; margin-bottom: 20px; }
+
+    /* Activities list fallback */
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .act-card {
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      border-radius: 20px;
+      padding: 20px 14px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .act-card:hover { transform: scale(1.06) rotate(-1deg); }
+    .act-emoji { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+    .act-name {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      h1 { font-size: 1.9rem; }
+      .welcome-card, .perm-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating background stars -->
+<div class="stars-bg" id="stars-bg"></div>
+
+<!-- ==================== SCREEN 1: BIENVENIDA ==================== -->
+<div class="screen" id="screen-welcome">
+  <div class="welcome-card">
+    <div class="emoji-title">🌟</div>
+    <h1>¡Muévete<br/>y Aprende!</h1>
+    <p class="subtitle">
+      Un juego súper divertido donde tú eres el controlador.<br/>
+      ¡Mueve tu cuerpo y atrapa los objetivos! 🏃‍♂️✨
+    </p>
+    <button class="btn-primary" id="btn-start" onclick="goToPermission()">
+      ¡Jugar ahora! 🎮
+    </button>
+    <p class="permission-note">
+      📷 Necesitamos usar tu cámara para detectar tus movimientos
+    </p>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: PERMISO CÁMARA ==================== -->
+<div class="screen hidden" id="screen-permission">
+  <div class="perm-card">
+    <div class="perm-icon">📷</div>
+    <h2>¡Necesitamos tu cámara!</h2>
+    <p>
+      Para jugar, tu cámara verá cómo te mueves.<br/>
+      Solo se usará para el juego — ¡nadie más puede verte! 🔒
+    </p>
+    <button class="btn-primary" id="btn-allow-camera" onclick="requestCamera()">
+      ✅ ¡Sí, usar cámara!
+    </button>
+    <p class="permission-note" style="margin-top:14px;">
+      Sin cámara puedes ver las actividades en modo tarjeta.
+    </p>
+    <button onclick="showFallback()" style="margin-top:10px; background:none; border:none; color:#aaa; cursor:pointer; font-size:0.9rem; font-family:'Nunito',sans-serif;">
+      Continuar sin cámara →
+    </button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: JUEGO PRINCIPAL ==================== -->
+<div class="screen hidden" id="screen-game">
+  <div id="game-container">
+    <!-- Camera feed -->
+    <video id="camera-feed" autoplay playsinline muted></video>
+    <!-- Motion canvas for diff computation -->
+    <canvas id="motion-canvas"></canvas>
+    <!-- Motion glow -->
+    <div id="motion-zone"></div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-score">⭐ <span id="score-display">0</span></div>
+      <div class="hud-score" style="font-size:1rem;">RONDA <span id="round-display">1</span>/5</div>
+      <div class="hud-timer" id="timer-display">⏱ 15</div>
+    </div>
+
+    <!-- Challenge instruction -->
+    <div id="challenge-box">
+      <span id="challenge-emoji">🎯</span>
+      <div id="challenge-text">¡Toca los círculos moviéndote!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 4: RESULTADO ==================== -->
+<div class="screen hidden" id="screen-result">
+  <div class="result-card">
+    <div class="result-trophy" id="result-trophy">🏆</div>
+    <h2 id="result-title">¡Increíble!</h2>
+    <div class="result-score-big">⭐ <span id="result-score">0</span></div>
+    <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+    <p class="result-msg" id="result-msg">¡Lo hiciste genial! Seguiste moviéndote todo el tiempo.</p>
+    <div class="result-btns">
+      <button class="btn-primary" onclick="restartGame()">🔄 Jugar otra vez</button>
+      <button class="btn-secondary" onclick="goToWelcome()">🏠 Inicio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 5: SIN CÁMARA (TARJETAS) ==================== -->
+<div class="screen hidden" id="screen-fallback">
+  <div class="fallback-card" style="max-width:600px;">
+    <div style="font-size:56px;">🏃‍♀️</div>
+    <h2>Actividades Motrices</h2>
+    <p>Haz estas actividades con tu hijo/a en casa. ¡Cada una trabaja una habilidad diferente!</p>
+    <div class="activities-grid" id="activities-grid"></div>
+    <button class="btn-primary" style="margin-top:20px; font-size:1.1rem;" onclick="tryCamera()">
+      📷 Intentar con cámara
+    </button>
+  </div>
+</div>
+
+<!-- ==================== COUNTDOWN OVERLAY ==================== -->
+<div id="countdown-overlay" class="hidden">
+  <div class="countdown-num" id="countdown-num">3</div>
+</div>
+
+<script>
+  // =====================
+  //   SETUP & GLOBALS
+  // =====================
+  const ROUNDS = 5;
+  const ROUND_DURATION = 15; // seconds
+  const TARGETS_PER_ROUND = 3;
+
+  const CHALLENGES = [
+    { emoji: "🦁", text: "¡Ruge como un León y salta!", color: "#FF6B6B" },
+    { emoji: "🦋", text: "¡Vuela como Mariposa con los brazos!", color: "#C77DFF" },
+    { emoji: "🐸", text: "¡Salta como una Rana hacia los círculos!", color: "#6BCB77" },
+    { emoji: "🐘", text: "¡Mueve la trompa como Elefante!", color: "#FF9A3C" },
+    { emoji: "🚀", text: "¡Despega como un Cohete hacia arriba!", color: "#6dd5fa" },
+  ];
+
+  const FALLBACK_ACTIVITIES = [
+    { emoji: "🦘", name: "Salto del Canguro", desc: "Salta con dos pies juntos 10 veces", c1: "#FF6B6B", c2: "#ff9a3c" },
+    { emoji: "🐍", name: "La Serpiente", desc: "Arrastra la barriga por el suelo", c1: "#6BCB77", c2: "#2980b9" },
+    { emoji: "🐻", name: "El Oso Caminador", desc: "Camina en cuatro patas por la sala", c1: "#a18cd1", c2: "#fbc2eb" },
+    { emoji: "🏄", name: "El Surfista", desc: "Mantén el equilibrio en un pie 10 seg", c1: "#6dd5fa", c2: "#2980b9" },
+    { emoji: "🌀", name: "La Peonza", desc: "Gira sobre ti mismo 5 veces lento", c1: "#FFD93D", c2: "#ff6b6b" },
+    { emoji: "🙆", name: "Estrella de Mar", desc: "Salta abriendo brazos y piernas", c1: "#C77DFF", c2: "#a18cd1" },
+  ];
+
+  let videoStream = null;
+  let animFrame = null;
+  let prevImageData = null;
+  let score = 0;
+  let currentRound = 0;
+  let targets = [];
+  let roundTimer = null;
+  let timeLeft = 0;
+  let motionX = 0, motionY = 0;
+  let motionIntensity = 0;
+  let isGameRunning = false;
+  let offscreenCanvas, offCtx;
+
+  // =====================
+  //   BACKGROUND STARS
+  // =====================
+  (function createStars() {
+    const container = document.getElementById('stars-bg');
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement('div');
+      s.classList.add('star');
+      const size = Math.random() * 8 + 4;
+      s.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        --t:${(Math.random()*2+1).toFixed(2)}s;
+        animation-delay:${Math.random().toFixed(2)}s;
+      `;
+      container.appendChild(s);
+    }
+  })();
+
+  // =====================
+  //   FALLBACK CARDS
+  // =====================
+  (function buildFallback() {
+    const grid = document.getElementById('activities-grid');
+    FALLBACK_ACTIVITIES.forEach(act => {
+      const card = document.createElement('div');
+      card.className = 'act-card';
+      card.style.setProperty('--c1', act.c1);
+      card.style.setProperty('--c2', act.c2);
+      card.innerHTML = `
+        <span class="act-emoji">${act.emoji}</span>
+        <div class="act-name">${act.name}</div>
+        <div style="font-size:0.82rem;margin-top:6px;opacity:0.9;">${act.desc}</div>
+      `;
+      grid.appendChild(card);
+    });
+  })();
+
+  // =====================
+  //   NAVIGATION
+  // =====================
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+  }
+  function goToWelcome() { stopGame(); showScreen('screen-welcome'); }
+  function goToPermission() { showScreen('screen-permission'); }
+  function showFallback() { stopGame(); showScreen('screen-fallback'); }
+  function tryCamera() { showScreen('screen-permission'); }
+
+  // =====================
+  //   CAMERA REQUEST
+  // =====================
+  async function requestCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      videoStream = stream;
+      const video = document.getElementById('camera-feed');
+      video.srcObject = stream;
+      await video.play();
+      setupOffscreen();
+      showScreen('screen-game');
+      startCountdown();
+    } catch (err) {
+      console.warn('Camera denied:', err);
+      alert('No se pudo acceder a la cámara. Se mostrará el modo tarjeta.');
+      showFallback();
+    }
+  }
+
+  function setupOffscreen() {
+    offscreenCanvas = document.createElement('canvas');
+    offscreenCanvas.width = 80;
+    offscreenCanvas.height = 60;
+    offCtx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
+  }
+
+  // =====================
+  //   COUNTDOWN
+  // =====================
+  function startCountdown(onDone) {
+    const overlay = document.getElementById('countdown-overlay');
+    const numEl = document.getElementById('countdown-num');
+    overlay.classList.remove('hidden');
+    let count = 3;
+    numEl.textContent = count;
+    const tick = setInterval(() => {
+      count--;
+      if (count > 0) {
+        numEl.textContent = count;
+        numEl.style.animation = 'none';
+        void numEl.offsetWidth;
+        numEl.style.animation = 'countPop 0.9s ease-in-out';
+      } else {
+        clearInterval(tick);
+        overlay.classList.add('hidden');
+        if (onDone) onDone();
+        else startNewRound();
+      }
+    }, 900);
+  }
+
+  // =====================
+  //   GAME LOGIC
+  // =====================
+  function startNewRound() {
+    currentRound++;
+    score = 0; // score accumulates per round, we'll add to total
+    updateHUD();
+    spawnTargets();
+    startMotionDetection();
+    startRoundTimer();
+    isGameRunning = true;
+  }
+
+  let totalScore = 0;
+
+  function restartGame() {
+    totalScore = 0;
+    currentRound = 0;
+    clearTargets();
+    showScreen('screen-game');
+    startCountdown();
+  }
+
+  function updateHUD() {
+    document.getElementById('score-display').textContent = totalScore;
+    document.getElementById('round-display').textContent = currentRound;
+    const ch = CHALLENGES[(currentRound - 1) % CHALLENGES.length];
+    document.getElementById('challenge-emoji').textContent = ch.emoji;
+    document.getElementById('challenge-text').textContent = ch.text;
+  }
+
+  // =====================
+  //   TARGETS
+  // =====================
+  function spawnTargets() {
+    clearTargets();
+    const container = document.getElementById('game-container');
+    const EMOJIS = ['🎈','🌟','🍎','🌈','⚽','🎭','🦄','🍭','🎵'];
+    const COLORS = [
+      'radial-gradient(circle, #FFD93D, #FF6B6B)',
+      'radial-gradient(circle, #C77DFF, #6dd5fa)',
+      'radial-gradient(circle, #6BCB77, #FFD93D)',
+      'radial-gradient(circle, #FF9A3C, #C77DFF)',
+    ];
+
+    for (let i = 0; i < TARGETS_PER_ROUND + currentRound; i++) {
+      const el = document.createElement('div');
+      el.className = 'target';
+      const margin = 100;
+      const x = margin + Math.random() * (window.innerWidth - margin * 2);
+      const y = 120 + Math.random() * (window.innerHeight - 200 - margin);
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.width = '90px';
+      el.style.height = '90px';
+      el.style.background = COLORS[i % COLORS.length];
+      el.style.animationDelay = (Math.random() * 1.5) + 's';
+      el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      el.dataset.hit = 'false';
+      container.appendChild(el);
+      targets.push({ el, x, y, w: 90 });
+    }
+  }
+
+  function clearTargets() {
+    targets.forEach(t => t.el.remove());
+    targets = [];
+  }
+
+  // =====================
+  //   MOTION DETECTION
+  // =====================
+  function startMotionDetection() {
+    const video = document.getElementById('camera-feed');
+    const zone = document.getElementById('motion-zone');
+    prevImageData = null;
+
+    function detect() {
+      if (!isGameRunning) return;
+      animFrame = requestAnimationFrame(detect);
+
+      if (video.readyState < 2) return;
+
+      offCtx.drawImage(video, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+      const frame = offCtx.getImageData(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+
+      if (prevImageData) {
+        let totalDiff = 0, cx = 0, cy = 0, count = 0;
+        const d = frame.data;
+        const p = prevImageData.data;
+
+        for (let y = 0; y < offscreenCanvas.height; y++) {
+          for (let x = 0; x < offscreenCanvas.width; x++) {
+            const idx = (y * offscreenCanvas.width + x) * 4;
+            const diff = Math.abs(d[idx] - p[idx]) +
+                         Math.abs(d[idx+1] - p[idx+1]) +
+                         Math.abs(d[idx+2] - p[idx+2]);
+            if (diff > 30) {
+              totalDiff += diff;
+              // Mirror x because video is mirrored
+              cx += (offscreenCanvas.width - 1 - x);
+              cy += y;
+              count++;
+            }
+          }
+        }
+
+        if (count > 5) {
+          motionX = (cx / count) / offscreenCanvas.width * window.innerWidth;
+          motionY = (cy / count) / offscreenCanvas.height * window.innerHeight;
+          motionIntensity = Math.min(count / (offscreenCanvas.width * offscreenCanvas.height) * 100, 1);
+
+          zone.style.opacity = 0.6 + motionIntensity * 0.4;
+          zone.style.left = motionX + 'px';
+          zone.style.top = motionY + 'px';
+          zone.style.width = (80 + motionIntensity * 60) + 'px';
+          zone.style.height = (80 + motionIntensity * 60) + 'px';
+
+          checkCollisions();
+        } else {
+          zone.style.opacity = 0.1;
+          motionIntensity = 0;
+        }
+      }
+      prevImageData = frame;
+    }
+    detect();
+  }
+
+  function checkCollisions() {
+    targets.forEach(t => {
+      if (t.el.dataset.hit === 'true') return;
+      const tr = t.el.getBoundingClientRect();
+      const dx = motionX - (tr.left + tr.width / 2);
+      const dy = motionY - (tr.top + tr.height / 2);
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < tr.width * 0.8) {
+        hitTarget(t);
+      }
+    });
+  }
+
+  function hitTarget(t) {
+    t.el.dataset.hit = 'true';
+    t.el.classList.add('hit');
+    totalScore += 10;
+    score++;
+    updateHUD();
+    spawnConfetti(motionX, motionY);
+    playHitSound();
+    setTimeout(() => t.el.remove(), 400);
+
+    // Check if all targets are hit
+    const alive = targets.filter(tg => tg.el.dataset.hit !== 'true');
+    if (alive.length === 0) {
+      totalScore += 20; // Bonus for clearing
+      nextRound();
+    }
+  }
+
+  // =====================
+  //   TIMER
+  // =====================
+  function startRoundTimer() {
+    timeLeft = ROUND_DURATION;
+    const timerEl = document.getElementById('timer-display');
+    timerEl.classList.remove('timer-low');
+
+    roundTimer = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = `⏱ ${timeLeft}`;
+      if (timeLeft <= 5) timerEl.classList.add('timer-low');
+      if (timeLeft <= 0) nextRound();
+    }, 1000);
+  }
+
+  function nextRound() {
+    clearInterval(roundTimer);
+    clearTargets();
+    if (currentRound >= ROUNDS) {
+      endGame();
+    } else {
+      updateHUD();
+      startCountdown(() => {
+        spawnTargets();
+        startRoundTimer();
+      });
+    }
+  }
+
+  // =====================
+  //   STOP GAME
+  // =====================
+  function stopGame() {
+    isGameRunning = false;
+    clearInterval(roundTimer);
+    if (animFrame) cancelAnimationFrame(animFrame);
+    clearTargets();
+    if (videoStream) {
+      videoStream.getTracks().forEach(t => t.stop());
+      videoStream = null;
+    }
+  }
+
+  // =====================
+  //   END GAME
+  // =====================
+  function endGame() {
+    isGameRunning = false;
+    clearInterval(roundTimer);
+    if (animFrame) cancelAnimationFrame(animFrame);
+
+    const maxScore = ROUNDS * (TARGETS_PER_ROUND + 2) * 10 + ROUNDS * 20;
+    const ratio = totalScore / maxScore;
+    let trophy, title, msg, stars;
+
+    if (ratio >= 0.8) {
+      trophy = '🏆'; title = '¡CAMPEÓN MOTOR!';
+      msg = '¡Eres increíble! Tu cuerpo se movió perfecto. ¡Eres una estrella del movimiento! ⭐';
+      stars = '⭐⭐⭐';
+    } else if (ratio >= 0.5) {
+      trophy = '🥈'; title = '¡MUY BIEN!';
+      msg = '¡Lo hiciste genial! Seguiste moviéndote y eso es lo más importante. ¡Sigue practicando!';
+      stars = '⭐⭐';
+    } else {
+      trophy = '🎉'; title = '¡BUEN INTENTO!';
+      msg = '¡Gracias por moverte y jugar! Con más práctica serás un súper campeón. ¡Vuelve a intentarlo!';
+      stars = '⭐';
+    }
+
+    document.getElementById('result-trophy').textContent = trophy;
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('result-score').textContent = totalScore;
+    document.getElementById('result-stars').textContent = stars;
+    document.getElementById('result-msg').textContent = msg;
+
+    showScreen('screen-result');
+    launchConfettiCelebration();
+  }
+
+  // =====================
+  //   CONFETTI
+  // =====================
+  const CONFETTI_COLORS = ['#FFD93D','#FF6B6B','#6BCB77','#C77DFF','#FF9A3C','#6dd5fa'];
+
+  function spawnConfetti(x, y) {
+    for (let i = 0; i < 12; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = (x + (Math.random() - 0.5) * 60) + 'px';
+      el.style.top = (y - 20) + 'px';
+      el.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      el.style.setProperty('--dur', (Math.random() * 1 + 0.7) + 's');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+  }
+
+  function launchConfettiCelebration() {
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.top = '-20px';
+        el.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+        el.style.width = (Math.random() * 10 + 6) + 'px';
+        el.style.height = (Math.random() * 12 + 8) + 'px';
+        el.style.setProperty('--dur', (Math.random() * 2 + 1.5) + 's');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      }, i * 60);
+    }
+  }
+
+  // =====================
+  //   SOUND (AudioContext)
+  // =====================
+  let audioCtx = null;
+
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+
+  function playHitSound() {
+    try {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.start(); osc.stop(ctx.currentTime + 0.3);
+    } catch(e) {}
+  }
+</script>
+
+</body>
+</html>
